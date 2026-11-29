@@ -1,0 +1,55 @@
+#!/usr/bin/bash
+# After a wake from sleep, check that the MediaTek Wi-Fi (mt7921e: the Go's
+# MT7922) can still see networks, and reload its driver if it can't.
+#
+# After a long sleep the MT7922 sometimes comes back with every scan empty:
+# no networks are listed, not even the neighbours', and toggling Wi-Fi in
+# the shell doesn't help. Reloading mt7921e brings it back (seen on the Go
+# 2026-11-29 after ~17 h asleep).
+#
+# Run by legix-wifi-resume.service after each resume. Does nothing when Wi-Fi
+# is switched off, when it connects, or when a scan finds any network.
+set -uo pipefail
+
+DRIVER=mt7921e
+WAIT=60      # seconds to give NetworkManager to reconnect or find networks
+STEP=5
+
+log() { echo "legix-wifi-resume: $*"; }
+
+ifaces=()
+for dev in /sys/class/net/*; do
+    [[ -d $dev/wireless && "$(basename "$(readlink -f "$dev/device/driver" 2>/dev/null)")" == "$DRIVER" ]] &&
+        ifaces+=("$(basename "$dev")")
+done
+[[ ${#ifaces[@]} -gt 0 ]] || { log "no $DRIVER Wi-Fi interface, nothing to do"; exit 0; }
+
+wifi_off() {
+    [[ "$(nmcli -g WIFI radio 2>/dev/null)" == disabled ]] ||
+        rfkill list wlan 2>/dev/null | grep -q 'blocked: yes'
+}
+
+healthy() {
+    local i
+    for i in "${ifaces[@]}"; do
+        [[ "$(cat "/sys/class/net/$i/operstate" 2>/dev/null)" == up ]] && return 0
+        iw dev "$i" scan dump 2>/dev/null | grep -q '^BSS' && return 0
+    done
+    return 1
+}
+
+for ((t = 0; t < WAIT; t += STEP)); do
+    wifi_off && { log "Wi-Fi is switched off, nothing to do"; exit 0; }
+    healthy && { log "Wi-Fi is fine"; exit 0; }
+    sleep "$STEP"
+done
+
+# One scan of our own, in case NetworkManager hadn't scanned yet.
+for i in "${ifaces[@]}"; do
+    iw dev "$i" scan >/dev/null 2>&1 || true
+done
+wifi_off && { log "Wi-Fi is switched off, nothing to do"; exit 0; }
+healthy && { log "Wi-Fi is fine"; exit 0; }
+
+log "no networks visible ${WAIT}s after wake; reloading $DRIVER"
+modprobe -r "$DRIVER" && sleep 2 && modprobe "$DRIVER"

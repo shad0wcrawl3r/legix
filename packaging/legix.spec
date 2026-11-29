@@ -29,8 +29,8 @@ Requires:       plymouth-plugin-script
 %description
 Legix's own files for the Legion Go image: Steam's Switch to Desktop override,
 login-time services, Noctalia defaults and lock-screen PAM service, the GRUB
-auto-hide hook, image signature lookup, ujust recipes, the Plymouth boot
-theme and the Legix logo icons.
+auto-hide hook, the Wi-Fi wake check, image signature lookup, ujust recipes,
+the Plymouth boot theme and the Legix logo icons.
 
 %install
 cp -a %{_sourcedir}/system_files/. %{buildroot}/
@@ -56,6 +56,7 @@ install -Dm0644 %{_sourcedir}/icons/256.png %{buildroot}%{_datadir}/pixmaps/legi
 install -Dm0644 /dev/stdin %{buildroot}%{_presetdir}/50-legix.preset <<'EOF'
 enable legix-flatpak-setup.service
 enable legix-grub-autohide.service
+enable legix-wifi-resume.service
 EOF
 install -Dm0644 /dev/stdin %{buildroot}%{_userpresetdir}/50-legix.preset <<'EOF'
 enable legix-desktop-session.service
@@ -63,11 +64,11 @@ enable legix-steam-videos.service
 EOF
 
 %post
-%systemd_post legix-flatpak-setup.service legix-grub-autohide.service
+%systemd_post legix-flatpak-setup.service legix-grub-autohide.service legix-wifi-resume.service
 %systemd_user_post legix-desktop-session.service legix-steam-videos.service
 
 %preun
-%systemd_preun legix-flatpak-setup.service legix-grub-autohide.service
+%systemd_preun legix-flatpak-setup.service legix-grub-autohide.service legix-wifi-resume.service
 %systemd_user_preun legix-desktop-session.service legix-steam-videos.service
 
 %files

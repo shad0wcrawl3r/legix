@@ -116,6 +116,9 @@ check "Flatpak trim + Zen setup enabled" \
 check "niri default config: Noctalia launcher on Mod+Space, Ptyxis terminal, valid" \
   "niri validate -c /etc/niri/config.kdl && grep -q 'Mod+Space .*panel-toggle\" \"launcher' /etc/niri/config.kdl && grep -q 'Mod+T .*ptyxis' /etc/niri/config.kdl && ! grep -q 'spawn-at-startup \"waybar\"' /etc/niri/config.kdl"
 
+check "Wi-Fi wake check: script valid, iw present, enabled on suspend" \
+  "test -x /usr/libexec/legix-wifi-resume && bash -n /usr/libexec/legix-wifi-resume && rpm -q iw && test -L /etc/systemd/system/suspend.target.wants/legix-wifi-resume.service"
+
 check "GRUB menu auto-hide: custom.cfg is valid GRUB script, hook enabled" \
   "grub2-script-check /usr/share/legix/grub-custom.cfg && grep -q 'Installed by legix-grub-autohide' /usr/share/legix/grub-custom.cfg && test -x /usr/libexec/legix-grub-autohide && bash -n /usr/libexec/legix-grub-autohide && test -L /etc/systemd/system/multi-user.target.wants/legix-grub-autohide.service"
 

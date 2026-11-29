@@ -1,0 +1,11 @@
+[Unit]
+Description=Legix: reload the Wi-Fi driver if it sees no networks after a wake
+Documentation=https://github.com/shad0wcrawl3r/legix
+After=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target NetworkManager.service
+
+[Service]
+Type=exec
+ExecStart=/usr/libexec/legix-wifi-resume
+
+[Install]
+WantedBy=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
