@@ -316,6 +316,11 @@ grep -qx NoDisplay=true /usr/share/applications/opengamepadui.desktop
 # Cardwire blocks/switches GPUs on multi-GPU laptops; the Go has one GPU, and
 # its daemon (cardwired) would run all the time for nothing.
 remove_exactly cardwire cardwire-gui
+# Bazzite's /usr/bin/switcherooctl (no package owns it) is only a shim that
+# execs cardwire. gamescope-session-plus launches Gaming Mode through it when
+# cardwire is gone, so it must go too: then the session runs the client
+# directly. Leaving it made every Gaming Mode start fail and fall back to niri.
+rm -f /usr/bin/switcherooctl
 # VPN, wired (dock Ethernet) and static IP settings: GNOME Settings is gone and
 # Noctalia's network panel covers Wi-Fi only.
 dnf5 install -y nm-connection-editor

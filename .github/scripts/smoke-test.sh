@@ -70,6 +70,8 @@ check "on-screen keyboard: plugin enabled, always-visible bar button calls its s
 check "Noctalia lock screen has the on-screen keyboard (lockscreen.keyboard setting)" \
   "printf '[lockscreen]\\nkeyboard = \"auto\"\\n' > /tmp/osk.toml && noctalia config validate /tmp/osk.toml 2>&1 | grep -q 'Config is valid' && ! noctalia config validate /tmp/osk.toml 2>&1 | grep -q 'unknown setting'"
 
+check "Gaming Mode launches without Cardwire: no switcherooctl shim, and gamescope-session-plus falls back to running the client" \
+  "test ! -e /usr/bin/switcherooctl && test ! -e /usr/bin/cardwire && grep -q '^  \\\$CLIENTCMD\$' /usr/share/gamescope-session-plus/gamescope-session-plus"
 check "niri desktop gaps: polkit prompt on, network editor installed, no Cardwire, OpenGamepadUI hidden from the launcher" \
   "grep -A1 '^\\[shell\\]' /usr/share/legix/noctalia/00-legix-defaults.toml | grep -qx 'polkit_agent = true' && rpm -q nm-connection-editor && ! rpm -q cardwire cardwire-gui | grep -qv 'is not installed' && grep -qx NoDisplay=true /usr/share/applications/opengamepadui.desktop"
 
