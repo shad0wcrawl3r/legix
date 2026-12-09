@@ -2,8 +2,10 @@
 # PRs are squash-merged, so the PR title becomes the commit message on main.
 # This enforces Conventional Commits (https://www.conventionalcommits.org) on it.
 name: PR title
+# pull_request, not pull_request_target: it only reads the title, and since
+# 2026-12 GitHub refuses to start this workflow on pull_request_target.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, synchronize]
 
 permissions:
